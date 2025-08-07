@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, Eye, EyeOff, Loader, User, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Link, useNavigate } from 'react-router-dom';
 
 const TesterLogin: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -38,11 +38,27 @@ const TesterLogin: React.FC = () => {
     if (!validateForm()) return;
     setIsLoading(true);
     try {
-      const success = await login(email, password, 'tester');
-      if (success) {
+      const response = await fetch('http://localhost:5000/api/auth/tester/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          password
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Store the token
+        localStorage.setItem('token', data.token);
+        // Update auth context with user data
+        await login(email, password);
         navigate('/');
       } else {
-        setErrors({ general: 'Invalid email or password' });
+        setErrors({ general: data.message || 'Invalid email or password' });
       }
     } catch (error) {
       setErrors({ general: 'Login failed. Please try again.' });

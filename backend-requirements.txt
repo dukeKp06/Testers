@@ -1,0 +1,88 @@
+Backend Requirements for Testers Platform
+
+1. User Model Schema:
+{
+  fullName: String,
+  email: String,
+  password: String (hashed),
+  role: String (enum: ['tester', 'company']),
+  isLoggedIn: Boolean,
+  // For Testers Only
+  skills: [String] (optional),
+  experience: String (optional, enum: ['beginner', 'intermediate', 'advanced', 'expert']),
+  joinedDate: Date,
+  // For Companies Only
+  website: String (optional),
+  description: String (optional)
+}
+
+2. Required Authentication APIs:
+
+a) Registration Endpoints:
+- POST `/api/auth/tester/register`
+  - Request body: { fullName, email, password, skills[], experience }
+  - Should handle password hashing with bcrypt
+  - Set role as 'tester'
+  - Add joinedDate automatically
+
+- POST `/api/auth/company/register`
+  - Request body: { fullName, email, password, website? }
+  - Should handle password hashing with bcrypt
+  - Set role as 'company'
+
+b) Login Endpoints:
+- POST `/api/auth/tester/login`
+  - Request body: { email, password }
+  - Should validate tester role
+  - Return JWT token on success
+
+- POST `/api/auth/company/login`
+  - Request body: { email, password }
+  - Should validate company role
+  - Return JWT token on success
+
+Technical Requirements:
+- Use Express.js for the API server
+- MongoDB with Mongoose for the database
+- JWT for authentication tokens
+- bcrypt for password hashing
+- Express validator for request validation
+- Proper error handling middleware
+- CORS configuration for frontend access
+- Environment variables for sensitive data
+- TypeScript for type safety
+- Follow REST API best practices
+- Return appropriate HTTP status codes
+- Input validation and sanitization
+- Rate limiting for security
+- Secure password reset functionality
+
+Frontend AuthContext Interface to Match:
+interface AuthContextType {
+  user: User | null;
+  login: (email: string, password: string) => Promise<boolean>;
+  register: (fullName: string, email: string, password: string) => Promise<boolean>;
+  logout: () => void;
+  isAuthenticated: boolean;
+}
+
+Success Response Format:
+{
+  success: true,
+  token: "JWT_TOKEN",
+  user: {
+    id: "USER_ID",
+    fullName: "USER_NAME",
+    email: "USER_EMAIL",
+    role: "tester|company",
+    isLoggedIn: true,
+    // Include role-specific fields
+  }
+}
+
+Error Response Format:
+{
+  success: false,
+  message: "Error message",
+  errors: [] // Validation errors if any
+}

@@ -34,11 +34,25 @@ const CompanyRegister: React.FC = () => {
     if (!validateForm()) return;
     setIsLoading(true);
     try {
-      const success = await register(fullName.trim(), email, password, 'company');
-      if (success) {
+      const response = await fetch('http://localhost:5000/api/auth/company/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email,
+          password
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        await register(fullName.trim(), email, password);
         navigate('/');
       } else {
-        setErrors({ general: 'Registration failed. Please try again.' });
+        setErrors({ general: data.message || 'Registration failed. Please try again.' });
       }
     } catch (error) {
       setErrors({ general: 'Registration failed. Please try again.' });

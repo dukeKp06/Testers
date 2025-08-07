@@ -14,6 +14,7 @@ const TesterList: React.FC = () => {
   useEffect(() => {
     const loadTesters = () => {
       const savedTesters = JSON.parse(localStorage.getItem('testers') || '[]');
+      console.log('Saved testers:', savedTesters);
       if (savedTesters.length === 0) {
         const fakeTesters: Tester[] = Array.from({ length: 12 }, (_, i) => ({
           id: (i + 1).toString(),
@@ -23,6 +24,7 @@ const TesterList: React.FC = () => {
           experience: faker.helpers.arrayElement(['beginner', 'intermediate', 'advanced', 'expert']),
           joinedDate: faker.date.recent({ days: 365 }).toISOString().split('T')[0]
         }));
+        console.log('Generated fake testers:', fakeTesters);
         localStorage.setItem('testers', JSON.stringify(fakeTesters));
         setTesters(fakeTesters);
       } else {
@@ -41,6 +43,7 @@ const TesterList: React.FC = () => {
     if (filterExperience) {
       filtered = filtered.filter(tester => tester.experience === filterExperience);
     }
+    console.log('Filtered testers:', filtered);
     setFilteredTesters(filtered);
   }, [testers, searchTerm, filterExperience]);
 
@@ -114,7 +117,13 @@ const TesterList: React.FC = () => {
           </div>
         </div>
 
-        <div className="mb-6"><p className="text-muted-foreground">Showing {filteredTesters.length} of {testers.length} testers</p></div>
+        <div className="mb-6">
+          <p className="text-muted-foreground">Showing {filteredTesters.length} of {testers.length} testers</p>
+          <p className="text-xs text-muted-foreground mt-1">Debug: {testers.length} total testers loaded</p>
+          <div className="mt-2 p-2 bg-red-500 text-white text-xs">
+            TEST: If you can see this red box, the page is working. Data count: {testers.length}
+          </div>
+        </div>
 
         <AnimatePresence>
           {filteredTesters.length === 0 ? (
@@ -124,13 +133,12 @@ const TesterList: React.FC = () => {
               <p className="text-muted-foreground">Try adjusting your search criteria.</p>
             </motion.div>
           ) : (
-            <motion.div variants={containerVariants} initial="hidden" animate="visible" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[400px]">
               {filteredTesters.map((tester) => (
-                <motion.div
+                <div
                   key={tester.id}
-                  variants={itemVariants}
-                  layout
                   className="bg-card rounded-lg border border-border shadow-md hover:border-primary/50 transition-colors p-6 flex flex-col"
+                  style={{ backgroundColor: '#0a0a0a', borderColor: '#262626', color: '#ffffff' }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center">
@@ -138,25 +146,25 @@ const TesterList: React.FC = () => {
                         <User className="w-6 h-6 text-primary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground">{tester.fullName}</h3>
-                        <div className="flex items-center text-muted-foreground text-sm"><Mail className="w-4 h-4 mr-1" />{tester.email}</div>
+                        <h3 className="font-semibold text-foreground" style={{ color: '#ffffff' }}>{tester.fullName}</h3>
+                        <div className="flex items-center text-muted-foreground text-sm" style={{ color: '#a3a3a3' }}><Mail className="w-4 h-4 mr-1" />{tester.email}</div>
                       </div>
                     </div>
                     <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getExperienceStyle(tester.experience)}`}>{tester.experience}</span>
                   </div>
                   <div className="mb-4 flex-grow">
-                    <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center"><Star className="w-4 h-4 mr-1" />Skills</h4>
+                    <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center" style={{ color: '#a3a3a3' }}><Star className="w-4 h-4 mr-1" />Skills</h4>
                     <div className="flex flex-wrap gap-1">
                       {tester.skills.map((skill, index) => (<span key={index} className="bg-secondary text-secondary-foreground px-2 py-1 text-xs rounded">{skill}</span>))}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between text-sm text-muted-foreground border-t border-border pt-4 mt-4">
+                                      <div className="flex items-center justify-between text-sm text-muted-foreground border-t border-border pt-4 mt-4" style={{ color: '#a3a3a3', borderColor: '#262626' }}>
                     <div className="flex items-center"><Clock className="w-4 h-4 mr-1" />Joined {new Date(tester.joinedDate).toLocaleDateString()}</div>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="bg-primary text-primary-foreground px-3 py-1 rounded text-sm font-medium">Contact</motion.button>
+                    <button className="bg-primary text-primary-foreground px-3 py-1 rounded text-sm font-medium hover:bg-primary/90">Contact</button>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
           )}
         </AnimatePresence>
       </div>

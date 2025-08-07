@@ -46,8 +46,43 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const register = async (fullName: string, email: string, password: string, role?: 'tester' | 'company'): Promise<boolean> => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const endpoint = role === 'company' ? 
+        'http://localhost:5000/api/auth/company/register' : 
+        'http://localhost:5000/api/auth/tester/register';
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          password,
+          role: role || 'tester'
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.user) {
+        const userData: User = {
+          id: data.user.id,
+          fullName: data.user.fullName,
+          email: data.user.email,
+          isLoggedIn: true,
+          role: data.user.role
+        };
+        setUser(userData);
+        localStorage.setItem('currentUser', JSON.stringify(userData));
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Registration error:', error);
+      return false;
+    }
     
     if (fullName && email && password.length >= 6) {
       const userData: User = {

@@ -9,8 +9,8 @@ import Register from './pages/Register';
 import RoleSelection from './pages/RoleSelection';
 import TesterLogin from './pages/TesterLogin';
 import CompanyLogin from './pages/CompanyLogin';
-import TesterRegister from './pages/TesterRegister';
 import CompanyRegister from './pages/CompanyRegister';
+import TesterRegister from './pages/TesterRegister';
 import BecomeTester from './pages/BecomeTester';
 import TesterList from './pages/TesterList';
 import SubmitStartup from './pages/SubmitStartup';
@@ -42,8 +42,8 @@ const AppRoutes: React.FC = () => {
         <Route path="/register" element={wrapWithAnimation(Register)} />
         <Route path="/role-selection" element={wrapWithAnimation(RoleSelection)} />
         <Route path="/tester-login" element={wrapWithAnimation(TesterLogin)} />
-        <Route path="/company-login" element={wrapWithAnimation(CompanyLogin)} />
         <Route path="/tester-register" element={wrapWithAnimation(TesterRegister)} />
+        <Route path="/company-login" element={wrapWithAnimation(CompanyLogin)} />
         <Route path="/company-register" element={wrapWithAnimation(CompanyRegister)} />
         <Route path="/become-tester" element={wrapWithAnimation(BecomeTester)} />
         <Route path="/testers" element={wrapWithAnimation(TesterList)} />

@@ -16,6 +16,7 @@ const StartupListings: React.FC = () => {
   useEffect(() => {
     const loadStartups = () => {
       const savedStartups = JSON.parse(localStorage.getItem('startups') || '[]');
+      console.log('Saved startups:', savedStartups);
       if (savedStartups.length === 0) {
         const fakeStartups: Startup[] = Array.from({ length: 15 }, () => ({
           id: faker.string.uuid(),
@@ -26,6 +27,7 @@ const StartupListings: React.FC = () => {
           category: faker.helpers.arrayElement(categories),
           submittedDate: faker.date.recent({ days: 90 }).toISOString().split('T')[0]
         }));
+        console.log('Generated fake startups:', fakeStartups);
         localStorage.setItem('startups', JSON.stringify(fakeStartups));
         setStartups(fakeStartups);
       } else {
@@ -44,6 +46,7 @@ const StartupListings: React.FC = () => {
     if (filterCategory) {
       filtered = filtered.filter(startup => startup.category === filterCategory);
     }
+    console.log('Filtered startups:', filtered);
     setFilteredStartups(filtered);
   }, [startups, searchTerm, filterCategory]);
 
@@ -91,7 +94,13 @@ const StartupListings: React.FC = () => {
           </div>
         </div>
 
-        <div className="mb-6"><p className="text-muted-foreground">Showing {filteredStartups.length} of {startups.length} startups</p></div>
+        <div className="mb-6">
+          <p className="text-muted-foreground">Showing {filteredStartups.length} of {startups.length} startups</p>
+          <p className="text-xs text-muted-foreground mt-1">Debug: {startups.length} total startups loaded</p>
+          <div className="mt-2 p-2 bg-red-500 text-white text-xs">
+            TEST: If you can see this red box, the page is working. Data count: {startups.length}
+          </div>
+        </div>
 
         <AnimatePresence>
           {filteredStartups.length === 0 ? (
@@ -101,31 +110,31 @@ const StartupListings: React.FC = () => {
               <p className="text-muted-foreground">Try adjusting your search criteria.</p>
             </motion.div>
           ) : (
-            <motion.div variants={containerVariants} initial="hidden" animate="visible" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[400px]">
               {filteredStartups.map((startup) => (
-                <motion.div key={startup.id} variants={itemVariants} layout className="bg-card rounded-lg border border-border shadow-md hover:border-primary/50 transition-colors p-6">
+                <div key={startup.id} className="bg-card rounded-lg border border-border shadow-md hover:border-primary/50 transition-colors p-6" style={{ backgroundColor: '#0a0a0a', borderColor: '#262626', color: '#ffffff' }}>
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center">
                       <div className="bg-secondary rounded-lg p-3 mr-4 border border-border"><Building className="w-6 h-6 text-primary" /></div>
                       <div>
-                        <h3 className="font-bold text-xl text-foreground mb-1">{startup.name}</h3>
+                        <h3 className="font-bold text-xl text-foreground mb-1" style={{ color: '#ffffff' }}>{startup.name}</h3>
                         <a href={startup.website} target="_blank" rel="noopener noreferrer" className="flex items-center text-muted-foreground hover:text-primary transition-colors text-sm"><Globe className="w-4 h-4 mr-1" />{startup.website.replace(/^https?:\/\//, '')}</a>
                       </div>
                     </div>
                     <span className="px-3 py-1 text-sm font-medium rounded-full border border-border text-muted-foreground">{startup.category}</span>
                   </div>
-                  <p className="text-muted-foreground mb-4 line-clamp-2">{startup.description}</p>
-                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
+                  <p className="text-muted-foreground mb-4 overflow-hidden text-ellipsis" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', color: '#a3a3a3' }}>{startup.description}</p>
+                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4" style={{ color: '#a3a3a3' }}>
                     <div className="flex items-center"><Calendar className="w-4 h-4 mr-1" />Listed {new Date(startup.submittedDate).toLocaleDateString()}</div>
                     <div className="flex items-center"><Users className="w-4 h-4 mr-1" />Seeking Testers</div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-border pt-4 mt-auto">
+                  <div className="flex items-center justify-between border-t border-border pt-4 mt-auto" style={{ borderColor: '#262626' }}>
                     <div className="flex items-center text-muted-foreground text-sm"><Mail className="w-4 h-4 mr-1" />{startup.contact}</div>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium text-sm">Apply to Test</motion.button>
+                    <button className="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium text-sm hover:bg-primary/90">Apply to Test</button>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
           )}
         </AnimatePresence>
       </div>
