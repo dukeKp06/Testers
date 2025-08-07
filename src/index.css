@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-foreground;
+    background-image: radial-gradient(hsl(0 0% 50% / 0.1) 1px, transparent 0);
+    background-size: 30px 30px;
+  }
+}
